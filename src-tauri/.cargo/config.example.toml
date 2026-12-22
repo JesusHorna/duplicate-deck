@@ -1,0 +1,5 @@
+# Optional: Copy to config.toml if compiling on Windows with MinGW-w64 (GNU toolchain).
+# On Linux (Arch / CachyOS) or Windows MSVC, you do not need this file.
+# [target.x86_64-pc-windows-gnu]
+# linker = "x86_64-w64-mingw32-gcc"
+# ar = "ar"

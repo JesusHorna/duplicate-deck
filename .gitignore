@@ -1,0 +1,28 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Portable binaries & installers
+*.exe
+*.dll
+*.pdb
+*.msi
+*.nsis
+*.AppImage
+*.deb
+*.rpm
+*.dmg
+
+# Machine-specific toolchain config (use config.example.toml as template)
+src-tauri/.cargo/config.toml
+
+# Local audit / editor / OS files
+.unslop-anything/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log

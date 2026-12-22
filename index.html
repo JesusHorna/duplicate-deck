@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es" data-theme="balatro" data-crt="on">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duplicate Deck v2</title>
+  </head>
+  <body>
+    <div class="crt-overlay" aria-hidden="true"></div>
+
+    <div class="layout-shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" aria-label="Navegación principal">
+        <div class="brand">
+          <div class="brand-mark" id="brand-sprite" aria-hidden="true"></div>
+          <div class="brand-copy">
+            <h1 class="brand-title">Duplicate Deck</h1>
+            <span class="brand-scope">Papelera segura y offline</span>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Vistas del analizador">
+          <a class="nav-link active" href="#exactos" data-view="exactos">
+            <span class="nav-suit suit-spade" aria-hidden="true">♠</span>
+            <span class="nav-text">Exactos (100%)</span>
+            <span class="nav-count" id="nav-count-exactos">0</span>
+          </a>
+          <a class="nav-link" href="#imagenes" data-view="imagenes">
+            <span class="nav-suit suit-heart" aria-hidden="true">♥</span>
+            <span class="nav-text">Imágenes similares</span>
+            <span class="nav-count" id="nav-count-imagenes">0</span>
+          </a>
+          <a class="nav-link" href="#videos" data-view="videos">
+            <span class="nav-suit suit-diamond" aria-hidden="true">♦</span>
+            <span class="nav-text">Videos similares</span>
+            <span class="nav-count" id="nav-count-videos">0</span>
+          </a>
+          <a class="nav-link" href="#preview" data-view="preview">
+            <span class="nav-suit suit-club" aria-hidden="true">♣</span>
+            <span class="nav-text">Preview</span>
+            <span class="nav-count" id="nav-count-preview">0</span>
+          </a>
+        </nav>
+
+        <!-- BALATRO SIGNATURE READOUT -->
+        <section class="hand-widget" aria-label="Resumen de escaneo">
+          <div class="hand-row">
+            <span class="hand-label" id="hand-label">Sin escanear</span>
+            <span class="safe-tag">PAPELERA SEGURA</span>
+          </div>
+          <div class="hand-math">
+            <span class="chip-box" id="hud-files">0</span>
+            <span class="mult-x" aria-hidden="true">×</span>
+            <span class="mult-box" id="hud-groups">0</span>
+            <span class="hand-total" id="hud-wasted">0 MB</span>
+          </div>
+        </section>
+
+        <div class="sidebar-footer">
+          <div class="theme-field">
+            <label for="theme-select">Tema</label>
+            <select id="theme-select" class="px-select">
+              <option value="balatro">Balatro Pixel</option>
+              <option value="tsushima">Tsushima Nocturne</option>
+              <option value="dune">Arrakis Dune</option>
+              <option value="pandemonium">Pandemonium Gothic</option>
+            </select>
+          </div>
+          <div class="util-row">
+            <button type="button" class="px-btn sm" id="btn-crt" aria-pressed="true">CRT: Sí</button>
+            <button type="button" class="px-btn sm" id="btn-sfx" aria-pressed="true">SFX: Sí</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN WORKSPACE -->
+      <div class="workspace">
+        <!-- SCAN CONTROL BAR -->
+        <section class="surface-block scan-bar" aria-label="Seleccionar carpeta para analizar">
+          <form id="scan-form" class="scan-form" novalidate>
+            <div class="field-group grow">
+              <label for="folder-input">Carpeta local a analizar (nada se borra automáticamente; tú eliges qué enviar a la Papelera)</label>
+              <div class="folder-row">
+                <input
+                  type="text"
+                  id="folder-input"
+                  name="folder"
+                  placeholder="E:\Carpeta o D:\Imagenes"
+                  spellcheck="false"
+                  autocomplete="off"
+                  required
+                />
+                <button type="button" class="px-btn" id="btn-pick-folder">Elegir carpeta</button>
+                <button type="submit" class="px-btn accent-gold" id="btn-scan">Escanear ahora</button>
+              </div>
+            </div>
+
+            <div class="scan-options">
+              <label class="check-label" for="chk-videos">
+                <input type="checkbox" id="chk-videos" />
+                <span id="lbl-ffmpeg">Comparar videos visualmente con ffmpeg (3 fotogramas)</span>
+              </label>
+              <span class="scan-meta" id="scan-meta">Listo para escanear</span>
+            </div>
+          </form>
+        </section>
+
+        <!-- SUMMARY KPIS (SHOWN AFTER SCAN) -->
+        <div class="kpi-strip hidden" id="summary-kpis"></div>
+
+        <!-- VIEW HEADER -->
+        <header class="view-header">
+          <div>
+            <h2 id="view-title">Duplicados exactos (100%)</h2>
+            <p id="view-subtitle">Archivos idénticos bit a bit por SHA-256 sin importar el nombre</p>
+          </div>
+          <span class="block-meta" id="view-counter"></span>
+        </header>
+
+        <!-- STICKY BATCH SELECTION & RECYCLE BIN BAR -->
+        <section class="selection-bar hidden" id="selection-bar" aria-label="Acciones sobre selección">
+          <div class="sel-left">
+            <button type="button" class="px-btn sm accent-blue" id="btn-sel-visible">Marcar duplicados visibles</button>
+            <button type="button" class="px-btn sm" id="btn-sel-all-tab">Marcar todos en esta pestaña</button>
+            <button type="button" class="px-btn sm" id="btn-sel-clear" disabled>Limpiar selección</button>
+          </div>
+          <div class="sel-right">
+            <span class="sel-summary" id="sel-summary">0 seleccionados (0 B)</span>
+            <button type="button" class="px-btn sm accent-red" id="btn-trash-selected" disabled>Enviar a Papelera (0)</button>
+          </div>
+        </section>
+
+        <main class="view-body">
+          <!-- VIEW 1: EXACT DUPLICATES -->
+          <section class="view-panel" id="view-exactos" data-panel="exactos">
+            <div class="groups-stack" id="exact-groups-list">
+              <div class="surface-block empty-box">
+                <p>Elige una carpeta arriba y pulsa <strong>Escanear ahora</strong> para buscar copias idénticas, imágenes similares (720p vs 4K) y organizar por categorías.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 2: PERCEPTUAL SIMILAR IMAGES -->
+          <section class="view-panel hidden" id="view-imagenes" data-panel="imagenes">
+            <div class="surface-block calibration-bar">
+              <div class="calib-left">
+                <label for="sim-slider">Sensibilidad visual (huella perceptual): <strong id="sim-value"></strong></label>
+                <input type="range" id="sim-slider" min="80" max="98" value="90" step="1" />
+                <label class="check-label" for="chk-hide-variants">
+                  <input type="checkbox" id="chk-hide-variants" checked />
+                  <span id="lbl-hide-variants">Ocultar variantes y secuencias de escena (filtro de 64 zonas locales)</span>
+                </label>
+              </div>
+              <div class="calib-presets">
+                <button type="button" class="px-btn sm" data-preset="95">Estricto (95%)</button>
+                <button type="button" class="px-btn sm" data-preset="90">Balanceado (90%)</button>
+                <button type="button" class="px-btn sm" data-preset="84">Amplio (84%)</button>
+              </div>
+            </div>
+
+            <div class="groups-stack" id="image-groups-list">
+              <div class="surface-block empty-box">
+                <p>Escanea una carpeta para comparar imágenes aunque tengan distinto nombre, formato o resolución (ejemplo: 720p vs 4K).</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 3: SIMILAR VIDEOS -->
+          <section class="view-panel hidden" id="view-videos" data-panel="videos">
+            <div class="groups-stack" id="video-groups-list">
+              <div class="surface-block empty-box">
+                <p>Activa la casilla <strong>Comparar videos visualmente con ffmpeg</strong> arriba y escanea para encontrar videos repetidos aunque hayan sido recomprimidos o renombrados.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 4: LIBRARY PREVIEW -->
+          <section class="view-panel hidden" id="view-preview" data-panel="preview">
+            <div class="org-grid" id="org-buckets"></div>
+
+            <div class="surface-block">
+              <div class="block-head">
+                <div>
+                  <h3>Preview de archivos escaneados</h3>
+                  <p class="block-sub">Resumen por categoría, resolución y año (usa Merge Deck para mover y organizar carpetas)</p>
+                </div>
+                <div class="filter-field">
+                  <label for="org-cat-filter">Filtrar categoría</label>
+                  <select id="org-cat-filter" class="px-select">
+                    <option value="all">Todas</option>
+                    <option value="Imágenes">Imágenes</option>
+                    <option value="Videos">Videos</option>
+                    <option value="Documentos">Documentos</option>
+                    <option value="Audio">Audio</option>
+                    <option value="Comprimidos">Comprimidos</option>
+                    <option value="Otros">Otros</option>
+                  </select>
+                </div>
+              </div>
+              <div class="data-list" id="org-files-list">
+                <div class="data-row">
+                  <span class="row-meta">Escanea una carpeta para ver el preview de tus archivos.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="feedback-bar" aria-live="polite">
+          <span id="status-msg">Listo: los archivos marcados se envían únicamente a la Papelera de reciclaje</span>
+          <span class="block-meta" id="status-detail">0 conexiones externas</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- NATIVE CONFIRMATION DIALOG FOR RECYCLE BIN -->
+    <dialog id="trash-dialog" class="px-dialog">
+      <h3>Enviar a la Papelera de reciclaje</h3>
+      <p id="trash-dialog-text" class="dialog-body"></p>
+      <p id="trash-dialog-warn" class="dialog-warn hidden"></p>
+      <div class="dialog-actions">
+        <button type="button" class="px-btn sm" id="btn-trash-cancel">Cancelar</button>
+        <button type="button" class="px-btn sm accent-red" id="btn-trash-confirm">Sí, enviar a Papelera</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
